@@ -87,10 +87,9 @@ image_col, about_col = st.columns(
 )
 
 with image_col:
-
     st.image(
-        "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=85",
-        width="stretch"
+        "graduation.jpg",
+        use_container_width=True
     )
 
 with about_col:
