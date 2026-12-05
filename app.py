@@ -2,9 +2,9 @@ import streamlit as st
 import pickle
 import numpy as np
 
-# PAGE CONFIGURATION
+# PAGE CONFIG
 st.set_page_config(
-    page_title="Student Placement Prediction",
+    page_title="Placement AI | Student Analytics",
     page_icon="🎓",
     layout="wide"
 )
@@ -12,44 +12,104 @@ st.set_page_config(
 # CUSTOM CSS
 st.markdown("""
 <style>
-.block-container {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-    max-width: 1200px;
+.stApp {
+    background: #0B1120;
+    color: #F1F5F9;
 }
 
-.main-title {
-    font-size: 38px;
-    font-weight: 750;
+.block-container {
+    max-width: 1150px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+header {
+    background: transparent !important;
+}
+
+.hero {
+    background: linear-gradient(135deg, #172554, #102A43);
+    border: 1px solid #263B63;
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    color: #FFFFFF;
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.hero p {
+    color: #CBD5E1;
+    font-size: 16px;
+}
+
+.section-title {
+    color: #F1F5F9;
+    font-size: 23px;
+    font-weight: 700;
     margin-bottom: 5px;
 }
 
-.subtitle {
-    color: #888888;
-    font-size: 16px;
-    margin-bottom: 25px;
+.info-card {
+    background: #151F32;
+    border: 1px solid #263449;
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+}
+
+.info-card h3 {
+    color: #60A5FA;
+    font-size: 17px;
+}
+
+.info-card p {
+    color: #CBD5E1;
+    font-size: 14px;
+}
+
+div[data-testid="stMetric"] {
+    background: #151F32;
+    border: 1px solid #263449;
+    padding: 20px;
+    border-radius: 14px;
 }
 
 div.stButton > button {
     width: 100%;
-    border-radius: 10px;
     height: 48px;
+    border-radius: 10px;
     font-weight: 600;
+    border: 1px solid #3B82F6;
 }
 
-div[data-testid="stMetric"] {
-    background-color: rgba(128, 128, 128, 0.08);
-    padding: 18px;
-    border-radius: 12px;
+div[data-testid="stNumberInput"] input {
+    background: #151F32;
+    border-radius: 8px;
+}
+
+div[data-testid="stExpander"] {
+    background: #151F32;
+    border: 1px solid #263449;
+    border-radius: 10px;
+}
+
+.footer {
+    text-align: center;
+    color: #94A3B8;
+    font-size: 13px;
+    padding: 20px;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
-# LOAD MODEL AND SCALER
+# LOAD MODEL
 @st.cache_resource
 def load_model():
-
     with open("model.pkl", "rb") as f:
         model = pickle.load(f)
 
@@ -58,95 +118,72 @@ def load_model():
 
     return model, scaler
 
-
 try:
     model, scaler = load_model()
-
 except Exception as e:
     st.error("Unable to load model or scaler.")
     st.error(str(e))
     st.stop()
 
 # HEADER
-st.markdown(
-    '<div class="main-title">🎓 Student Placement Prediction</div>',
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class="hero">
+    <h1>🎓 Placement AI</h1>
+    <p>
+        Student Placement Prediction System
+        <br>
+        Analyze academic performance and generate
+        machine learning based placement predictions.
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
-st.markdown(
-    '<div class="subtitle">'
-    'Machine Learning Based Student Placement Prediction Application'
-    '</div>',
-    unsafe_allow_html=True
-)
+# OVERVIEW
+st.markdown('<div class="section-title">Project Overview</div>',
+            unsafe_allow_html=True)
 
-# HERO SECTION
-image_col, about_col = st.columns(
-    [1.1, 1],
-    gap="large"
-)
+st.write("An interactive machine learning application designed to estimate student placement outcomes.")
 
-with image_col:
-    st.image(
-        "graduation.jpg",
-        use_container_width=True
-    )
+col1, col2, col3 = st.columns(3)
 
-with about_col:
+with col1:
+    st.markdown("""
+    <div class="info-card">
+        <h3>🤖 ML Algorithm</h3>
+        <p>Logistic Regression</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.subheader("📌 About This Project")
+with col2:
+    st.markdown("""
+    <div class="info-card">
+        <h3>⚙️ Preprocessing</h3>
+        <p>StandardScaler</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write(
-        "This application uses Machine Learning to predict "
-        "whether a student is likely to be placed based on "
-        "academic performance and IQ."
-    )
+with col3:
+    st.markdown("""
+    <div class="info-card">
+        <h3>📊 Input Features</h3>
+        <p>CGPA and IQ</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write(
-        "Enter the student's CGPA and IQ to get a placement "
-        "prediction using a trained Logistic Regression model."
-    )
-
-    st.divider()
-
-    st.markdown("**🤖 Machine Learning Model**")
-    st.write("Logistic Regression")
-
-    st.markdown("**⚙️ Data Preprocessing**")
-    st.write("StandardScaler")
-
-    st.markdown("**🛠️ Technologies Used**")
-    st.write(
-        "Python · NumPy · Pandas · Scikit-learn · Streamlit"
-    )
-
-    with st.expander("View Project Features"):
-
-        st.markdown("""
-        - Student placement prediction
-        - CGPA and IQ as input features
-        - Data scaling using StandardScaler
-        - Logistic Regression classification
-        - Interactive Streamlit interface
-        - Placed / Not Placed prediction
-        """)
-
-# STUDENT INPUT SECTION
+st.write("")
 st.divider()
 
-st.subheader("📝 Enter Student Details")
+# PREDICTION SECTION
+st.markdown('<div class="section-title">Student Assessment</div>',
+            unsafe_allow_html=True)
 
-st.caption(
-    "Enter CGPA and IQ values within the ranges represented "
-    "in the project dataset."
-)
+st.caption("Enter the student's academic details to generate a prediction.")
 
 cgpa_col, iq_col = st.columns(2)
 
 with cgpa_col:
-
     cgpa = st.number_input(
-        "📚 Enter CGPA",
+        "📚 Student CGPA",
         min_value=3.3,
         max_value=8.5,
         value=6.5,
@@ -155,46 +192,32 @@ with cgpa_col:
     )
 
 with iq_col:
-
     iq = st.number_input(
-        "🧠 Enter IQ",
+        "🧠 Student IQ",
         min_value=37,
         max_value=233,
         value=120,
         step=1
     )
 
-# PREDICTION
 predict_col, reset_col = st.columns(2)
 
 with predict_col:
-
     predict_button = st.button(
-        "🚀 Predict Placement",
-        type="primary",
-        use_container_width=True
+        "🚀 Generate Prediction",
+        type="primary"
     )
 
 with reset_col:
-
-    reset_button = st.button(
-        "🔄 Reset Inputs",
-        use_container_width=True
-    )
-
+    reset_button = st.button("↻ Reset")
 
 if reset_button:
-
-    st.session_state["cgpa_reset"] = True
     st.rerun()
 
-
+# PREDICTION RESULT
 if predict_button:
 
-    input_data = np.array(
-        [[cgpa, iq]],
-        dtype=float
-    )
+    input_data = np.array([[cgpa, iq]], dtype=float)
 
     input_scaled = scaler.transform(input_data)
 
@@ -202,47 +225,54 @@ if predict_button:
 
     st.divider()
 
-    st.subheader("📊 Prediction Result")
+    st.markdown(
+        '<div class="section-title">Prediction Results</div>',
+        unsafe_allow_html=True
+    )
 
     result_col1, result_col2 = st.columns([1, 2])
 
     with result_col1:
-
         if prediction == 1:
-
-            st.metric(
-                label="Predicted Status",
-                value="Placed 🎉"
-            )
-
+            st.metric("Predicted Status", "PLACED")
         else:
-
-            st.metric(
-                label="Predicted Status",
-                value="Not Placed"
-            )
+            st.metric("Predicted Status", "NOT PLACED")
 
     with result_col2:
-
         if prediction == 1:
-
             st.success(
-                "The model predicts that the student is likely to be placed."
+                "The model predicts that this student is likely to be placed."
             )
-
         else:
-
             st.warning(
-                "The model predicts that the student is likely not to be placed."
+                "The model predicts that this student is likely not to be placed."
             )
 
-# DISCLAIMER
+    st.caption("This result is an estimate generated by the trained ML model.")
+
+# MODEL INFORMATION
 st.divider()
 
-st.caption(
-    "Note: This is an educational Machine Learning prediction "
-    "based only on CGPA and IQ. Actual placement outcomes depend "
-    "on several other factors."
-)
+with st.expander("About the Machine Learning Model"):
 
-st.caption("Developed using Python, Scikit-learn and Streamlit.")
+    st.write("""
+    **Algorithm:** Logistic Regression
+
+    **Preprocessing:** StandardScaler
+
+    **Input Features:** CGPA and IQ
+
+    **Prediction Classes:** Placed (1) and Not Placed (0)
+
+    **Technology:** Python, NumPy, Scikit-learn and Streamlit
+    """)
+
+# FOOTER
+st.markdown("""
+<div class="footer">
+    Placement AI | Built with Python, Scikit-learn & Streamlit
+    <br><br>
+    Educational project only. Actual placement outcomes
+    depend on many factors beyond CGPA and IQ.
+</div>
+""", unsafe_allow_html=True)
