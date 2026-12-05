@@ -1,548 +1,590 @@
 import streamlit as st
 import pickle
 import numpy as np
-from pathlib import Path
 
-# ==================================================
-# PAGE CONFIG
-# ==================================================
-
+# ---------------- PAGE CONFIG ----------------
 st.set_page_config(
-    page_title="Placement AI",
+    page_title="Placement AI | Student Analytics",
     page_icon="🎓",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# ==================================================
-# THEME
-# ==================================================
-
-if "theme" not in st.session_state:
-    st.session_state.theme = "Light"
-
-theme = st.session_state.theme
-
-if theme == "Light":
-    bg = "#F6F8FC"
-    card = "#FFFFFF"
-    sidebar = "#FFFFFF"
-    text = "#172033"
-    muted = "#718096"
-    border = "#E5EAF2"
-    primary = "#4263EB"
-    soft = "#EEF2FF"
-else:
-    bg = "#101827"
-    card = "#1B293B"
-    sidebar = "#151F30"
-    text = "#F1F5F9"
-    muted = "#A0AEC0"
-    border = "#2D3B50"
-    primary = "#7897FF"
-    soft = "#243653"
-
-# ==================================================
-# CUSTOM CSS
-# ==================================================
-
-st.markdown(f"""
+# ---------------- CUSTOM CSS ----------------
+st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-html, body, [class*="css"] {{
+* {
     font-family: 'Inter', sans-serif;
-}}
+}
 
-.stApp {{
-    background: {bg};
-    color: {text};
-}}
+.stApp {
+    background: #0B1120;
+    color: #F1F5F9;
+}
 
-[data-testid="stSidebar"] {{
-    background: {sidebar};
-    border-right: 1px solid {border};
-}}
+header[data-testid="stHeader"] {
+    background: transparent;
+}
 
-.block-container {{
-    max-width: 1200px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-}}
+.block-container {
+    max-width: 1250px;
+    padding: 2rem 3rem 3rem 3rem;
+}
 
-h1, h2, h3, h4, p, label {{
-    color: {text} !important;
-}}
+[data-testid="stSidebar"] {
+    background: #111827;
+    border-right: 1px solid #263449;
+}
 
-.brand {{
+[data-testid="stSidebar"] .block-container {
+    padding: 2rem 1rem;
+}
+
+.brand {
     font-size: 23px;
     font-weight: 800;
-    color: {primary};
-    margin: 10px 0 3px;
-}}
+    color: #60A5FA;
+    margin-bottom: 5px;
+}
 
-.muted {{
-    color: {muted} !important;
-    font-size: 13px;
-}}
+.brand-sub {
+    color: #94A3B8;
+    font-size: 12px;
+    margin-bottom: 30px;
+}
 
-.hero {{
-    background: linear-gradient(120deg, {card}, {soft});
-    border: 1px solid {border};
+.page-heading {
+    font-size: 32px;
+    font-weight: 800;
+    color: #F8FAFC;
+    margin-bottom: 5px;
+}
+
+.page-subtitle {
+    color: #94A3B8;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #172554, #12304A);
+    border: 1px solid #29466E;
+    padding: 35px;
     border-radius: 20px;
-    padding: 32px;
-    margin-bottom: 25px;
-}}
+    margin-bottom: 30px;
+}
 
-.hero-tag {{
-    color: {primary};
+.hero h1 {
+    color: #FFFFFF;
+    font-size: 36px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.hero p {
+    color: #CBD5E1;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: #1E40AF;
+    color: #DBEAFE;
+    padding: 7px 13px;
+    border-radius: 20px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.5px;
-}}
-
-.hero h1 {{
-    font-size: 34px;
-    font-weight: 800;
-    margin: 12px 0;
-}}
-
-.hero p {{
-    color: {muted} !important;
-    font-size: 14px;
-    line-height: 1.8;
-    max-width: 700px;
-}}
-
-.card {{
-    background: {card};
-    border: 1px solid {border};
-    border-radius: 16px;
-    padding: 22px;
     margin-bottom: 18px;
-    box-shadow: 0 4px 18px rgba(20,40,80,0.04);
-}}
+}
 
-.metric-label {{
-    color: {muted};
-    font-size: 13px;
-}}
-
-.metric-value {{
-    color: {text};
-    font-size: 25px;
-    font-weight: 800;
-    margin-top: 8px;
-}}
-
-.metric-icon {{
-    font-size: 23px;
-    margin-bottom: 10px;
-}}
-
-.result {{
-    background: {card};
-    border: 1px solid {border};
-    border-radius: 18px;
-    padding: 30px;
-    text-align: center;
-    margin-top: 20px;
-}}
-
-.result-icon {{
-    font-size: 42px;
-}}
-
-.result h2 {{
-    font-size: 27px;
-    margin: 12px 0;
-}}
-
-.result p {{
-    color: {muted} !important;
-    font-size: 14px;
-}}
-
-.section-title {{
+.section-heading {
     font-size: 21px;
     font-weight: 700;
-    margin: 25px 0 5px;
-}}
+    color: #F1F5F9;
+    margin-bottom: 15px;
+}
 
-div.stButton > button,
-div[data-testid="stFormSubmitButton"] button {{
-    background: {primary};
-    color: white !important;
-    border: none;
-    border-radius: 10px;
-    min-height: 45px;
-    font-weight: 600;
-}}
+.stat-card {
+    background: #151F32;
+    border: 1px solid #263449;
+    border-radius: 15px;
+    padding: 22px;
+    min-height: 125px;
+}
 
-div.stButton > button:hover {{
-    opacity: 0.88;
-    border: none;
-}}
+.stat-icon {
+    font-size: 23px;
+    margin-bottom: 12px;
+}
 
-.footer {{
-    border-top: 1px solid {border};
-    padding-top: 18px;
-    margin-top: 40px;
-    text-align: center;
-    color: {muted};
+.stat-label {
+    color: #94A3B8;
     font-size: 12px;
-}}
+    margin-bottom: 7px;
+}
 
-@media(max-width: 768px) {{
-    .hero {{ padding: 22px; }}
-    .hero h1 {{ font-size: 26px; }}
-    .block-container {{ padding: 1rem; }}
-}}
+.stat-value {
+    color: #F8FAFC;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.panel {
+    background: #151F32;
+    border: 1px solid #263449;
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 20px;
+}
+
+.panel-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin-bottom: 8px;
+}
+
+.panel-desc {
+    color: #94A3B8;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.result-placed {
+    background: #12352C;
+    border: 1px solid #16634B;
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+}
+
+.result-not-placed {
+    background: #39251F;
+    border: 1px solid #854D32;
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+}
+
+.result-label {
+    font-size: 12px;
+    color: #CBD5E1;
+    letter-spacing: 2px;
+}
+
+.result-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin: 10px 0;
+}
+
+.footer {
+    text-align: center;
+    color: #64748B;
+    font-size: 12px;
+    padding: 25px 0;
+    border-top: 1px solid #263449;
+    margin-top: 40px;
+}
+
+div.stButton > button {
+    width: 100%;
+    height: 48px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1px solid #3B82F6;
+    transition: 0.2s;
+}
+
+div.stButton > button[kind="primary"] {
+    background: #2563EB;
+    color: white;
+}
+
+div.stButton > button[kind="primary"]:hover {
+    background: #1D4ED8;
+    border-color: #60A5FA;
+}
+
+div[data-testid="stNumberInput"] input {
+    background: #151F32;
+    color: white;
+    border-radius: 9px;
+}
+
+div[data-testid="stExpander"] {
+    background: #151F32;
+    border: 1px solid #263449;
+    border-radius: 12px;
+}
+
+div[data-testid="stMetric"] {
+    background: #151F32;
+    border: 1px solid #263449;
+    padding: 20px;
+    border-radius: 13px;
+}
+
+label, p, h1, h2, h3 {
+    color: inherit;
+}
+
+@media (max-width: 768px) {
+    .block-container {
+        padding: 1.2rem 1rem;
+    }
+
+    .hero {
+        padding: 23px;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+
+    .page-heading {
+        font-size: 25px;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
-# ==================================================
-# LOAD MODEL
-# ==================================================
-
-BASE_DIR = Path(__file__).parent
-
+# ---------------- LOAD MODEL ----------------
 @st.cache_resource
-def load_models():
-    with open(BASE_DIR / "model.pkl", "rb") as f:
+def load_model():
+    with open("model.pkl", "rb") as f:
         model = pickle.load(f)
 
-    with open(BASE_DIR / "scaler.pkl", "rb") as f:
+    with open("scaler.pkl", "rb") as f:
         scaler = pickle.load(f)
 
     return model, scaler
 
 try:
-    model, scaler = load_models()
-    model_loaded = True
+    model, scaler = load_model()
 except Exception as e:
-    model_loaded = False
-    model_error = str(e)
+    st.error("Unable to load model or scaler.")
+    st.exception(e)
+    st.stop()
 
-# ==================================================
-# SIDEBAR
-# ==================================================
+# ---------------- SESSION STATE ----------------
+if "page" not in st.session_state:
+    st.session_state.page = "Dashboard"
 
+if "prediction" not in st.session_state:
+    st.session_state.prediction = None
+
+if "last_cgpa" not in st.session_state:
+    st.session_state.last_cgpa = None
+
+if "last_iq" not in st.session_state:
+    st.session_state.last_iq = None
+
+
+# ---------------- SIDEBAR ----------------
 with st.sidebar:
-    st.markdown(
-        '<div class="brand">🎓 Placement AI</div>',
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        '<p class="muted">Student Career Analytics</p>',
-        unsafe_allow_html=True
-    )
 
-    st.divider()
+    st.markdown("""
+    <div class="brand">🎓 PLACEMENT AI</div>
+    <div class="brand-sub">STUDENT ANALYTICS PLATFORM</div>
+    """, unsafe_allow_html=True)
 
-    page = st.radio(
-        "NAVIGATION",
-        ["Dashboard", "Predict Placement", "About"],
-        label_visibility="visible"
-    )
+    st.markdown("##### MAIN MENU")
 
-    st.divider()
+    if st.button("🏠  Dashboard", use_container_width=True):
+        st.session_state.page = "Dashboard"
+        st.rerun()
 
-    st.markdown("**Appearance**")
+    if st.button("🧠  Prediction", use_container_width=True):
+        st.session_state.page = "Prediction"
+        st.rerun()
 
-    new_theme = st.selectbox(
-        "Select Theme",
-        ["Light", "Dark"],
-        index=0 if theme == "Light" else 1
-    )
-
-    if new_theme != theme:
-        st.session_state.theme = new_theme
+    if st.button("ℹ️  About Model", use_container_width=True):
+        st.session_state.page = "About Model"
         st.rerun()
 
     st.divider()
 
-    if model_loaded:
-        st.success("Model Connected")
-    else:
-        st.error("Model Not Available")
+    st.markdown("##### MODEL STATUS")
 
-    st.caption("Built with Python & Streamlit")
+    st.success("Model Loaded Successfully")
 
-###############REUSABLE FUNCTIONS##################
-
-def hero(tag, title, description):
-    st.markdown(f"""
-    <div class="hero">
-        <div class="hero-tag">{tag}</div>
-        <h1>{title}</h1>
-        <p>{description}</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-
-def metric(icon, label, value):
-    st.markdown(f"""
-    <div class="card">
-        <div class="metric-icon">{icon}</div>
-        <div class="metric-label">{label}</div>
-        <div class="metric-value">{value}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-def footer():
     st.markdown("""
-    <div class="footer">
-        Placement AI · Student Placement Prediction System
-        <br>
-        Developed using Python, Machine Learning & Streamlit
+    <div style="color:#64748B;font-size:11px;margin-top:25px;">
+        VERSION 1.0.0<br>
+        POWERED BY STREAMLIT
     </div>
     """, unsafe_allow_html=True)
 
-###################DASHBOARD#######################
+# ---------------- DASHBOARD ----------------
+if st.session_state.page == "Dashboard":
 
-if page == "Dashboard":
-
-    hero(
-        "STUDENT ANALYTICS PLATFORM",
-        "Welcome to Placement AI",
-        "An intelligent machine learning application that "
-        "estimates student placement outcomes using academic "
-        "performance indicators."
-    )
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">✦ MACHINE LEARNING APPLICATION</div>
+        <h1>Student Placement Prediction</h1>
+        <p>
+            Welcome to Placement AI. Analyze student academic
+            information and generate intelligent placement
+            predictions using Machine Learning.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.markdown(
-        '<div class="section-title">Platform Overview</div>',
+        '<div class="section-heading">Platform Overview</div>',
         unsafe_allow_html=True
     )
-    st.caption("A quick look at the application.")
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        metric("📊", "Input Features", "02")
+        st.markdown("""
+        <div class="stat-card">
+            <div class="stat-icon">🤖</div>
+            <div class="stat-label">MACHINE LEARNING</div>
+            <div class="stat-value">Logistic Regression</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with c2:
-        metric("🤖", "ML Algorithm", "Logistic Regression")
+        st.markdown("""
+        <div class="stat-card">
+            <div class="stat-icon">⚙️</div>
+            <div class="stat-label">PREPROCESSING</div>
+            <div class="stat-value">StandardScaler</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with c3:
-        metric("⚡", "Prediction", "Instant")
+        st.markdown("""
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-label">INPUT FEATURES</div>
+            <div class="stat-value">CGPA + IQ</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    left, right = st.columns(2)
+    st.write("")
+
+    left, right = st.columns([1.4, 1])
 
     with left:
         st.markdown("""
-        <div class="card">
-            <h3>About Placement AI</h3>
-            <p class="muted">
-                This application predicts student placement
-                outcomes using CGPA and IQ score.
-            </p>
-            <br>
-            <h4>Key Features</h4>
-            <p class="muted">
-                • Student information input<br><br>
-                • Machine learning prediction<br><br>
-                • Instant placement result<br><br>
-                • Simple and user-friendly interface
+        <div class="panel">
+            <div class="panel-title">About This Application</div>
+            <p style="color:#94A3B8;line-height:1.9;font-size:14px;">
+                Placement AI is an educational Machine Learning
+                application that estimates student placement
+                outcomes based on academic performance and IQ.
+                <br><br>
+                The application uses a trained Logistic Regression
+                model with StandardScaler preprocessing.
             </p>
         </div>
         """, unsafe_allow_html=True)
 
     with right:
         st.markdown("""
-        <div class="card">
-            <h3>How It Works</h3>
-            <p class="muted">
-                <b>01 · Input</b><br>
-                Enter CGPA and IQ score.
-                <br><br>
-                <b>02 · Processing</b><br>
-                StandardScaler transforms the input.
-                <br><br>
-                <b>03 · Prediction</b><br>
-                Logistic Regression processes the data.
-                <br><br>
-                <b>04 · Result</b><br>
-                View the predicted placement status.
+        <div class="panel">
+            <div class="panel-title">How It Works</div>
+            <p style="color:#CBD5E1;line-height:2.2;font-size:14px;">
+                01 &nbsp; Enter student details<br>
+                02 &nbsp; Scale input features<br>
+                03 &nbsp; Apply ML model<br>
+                04 &nbsp; View prediction result
             </p>
         </div>
         """, unsafe_allow_html=True)
 
-    footer()
+    if st.button("🚀 Start Placement Prediction", type="primary"):
+        st.session_state.page = "Prediction"
+        st.rerun()
 
-#############PREDICTION####################
+# ---------------- PREDICTION PAGE ----------------
+elif st.session_state.page == "Prediction":
 
-elif page == "Predict Placement":
-
-    hero(
-        "MACHINE LEARNING",
-        "Student Placement Predictor",
-        "Enter student details below to generate an estimated "
-        "placement prediction."
+    st.markdown(
+        '<div class="page-heading">Student Assessment</div>',
+        unsafe_allow_html=True
     )
 
     st.markdown(
-        '<div class="section-title">Student Information</div>',
+        '<div class="page-subtitle">Enter student information to generate a placement prediction.</div>',
         unsafe_allow_html=True
     )
-    st.caption("Enter the required academic details.")
 
-    if not model_loaded:
-        st.error("Model loading failed. Check model.pkl and scaler.pkl.")
-        st.code(model_error)
+    st.markdown("""
+    <div class="panel">
+        <div class="panel-title">📋 Student Information</div>
+        <div class="panel-desc">
+            Provide the following details to analyze the student profile.
+        </div>
+    """, unsafe_allow_html=True)
 
-    else:
-        col1, col2 = st.columns([1.3, 0.7])
+    cgpa_col, iq_col = st.columns(2)
 
-        with col1:
-            with st.form("prediction_form"):
-                st.markdown("### Academic Details")
+    with cgpa_col:
+        cgpa = st.number_input(
+            "📚 Student CGPA",
+            min_value=3.3,
+            max_value=8.5,
+            value=6.5,
+            step=0.1,
+            format="%.1f"
+        )
 
-                cgpa = st.number_input(
-                    "Student CGPA",
-                    min_value=3.3,
-                    max_value=8.5,
-                    value=6.5,
-                    step=0.1
-                )
+    with iq_col:
+        iq = st.number_input(
+            "🧠 Student IQ",
+            min_value=37,
+            max_value=233,
+            value=120,
+            step=1
+        )
 
-                iq = st.number_input(
-                    "Student IQ Score",
-                    min_value=37,
-                    max_value=233,
-                    value=120,
-                    step=1
-                )
+    st.markdown("</div>", unsafe_allow_html=True)
 
-                submitted = st.form_submit_button(
-                    "Generate Prediction",
-                    use_container_width=True
-                )
+    predict_col, reset_col = st.columns(2)
 
-        with col2:
+    with predict_col:
+        predict_button = st.button(
+            "🚀 Generate Prediction",
+            type="primary"
+        )
+
+    with reset_col:
+        reset_button = st.button("↻ Reset Form")
+
+    if reset_button:
+        st.session_state.prediction = None
+        st.session_state.last_cgpa = None
+        st.session_state.last_iq = None
+        st.rerun()
+
+    if predict_button:
+
+        input_data = np.array([[cgpa, iq]], dtype=float)
+        input_scaled = scaler.transform(input_data)
+
+        st.session_state.prediction = int(
+            model.predict(input_scaled)[0]
+        )
+
+        st.session_state.last_cgpa = cgpa
+        st.session_state.last_iq = iq
+
+    if st.session_state.prediction is not None:
+
+        st.write("")
+
+        st.markdown(
+            '<div class="section-heading">Prediction Result</div>',
+            unsafe_allow_html=True
+        )
+
+        result = st.session_state.prediction
+
+        if result == 1:
             st.markdown("""
-            <div class="card">
-                <h3>Input Guidelines</h3>
-                <p class="muted">
-                    <b>CGPA</b><br>
-                    Student academic performance.
-                    <br><br>
-                    <b>IQ Score</b><br>
-                    Numerical IQ score used by the model.
+            <div class="result-placed">
+                <div class="result-label">PREDICTED STATUS</div>
+                <div class="result-value">✓ PLACED</div>
+                <p style="color:#BBF7D0;">
+                    The model predicts that this student is likely to be placed.
                 </p>
             </div>
             """, unsafe_allow_html=True)
 
-            st.info(
-                "This tool provides an estimate, not a guarantee "
-                "of actual placement."
-            )
+        else:
+            st.markdown("""
+            <div class="result-not-placed">
+                <div class="result-label">PREDICTED STATUS</div>
+                <div class="result-value">NOT PLACED</div>
+                <p style="color:#FED7AA;">
+                    The model predicts that this student is likely not to be placed.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
 
-        if submitted:
-            try:
-                input_data = np.array([[cgpa, iq]], dtype=float)
-                input_scaled = scaler.transform(input_data)
-                prediction = model.predict(input_scaled)[0]
+        st.write("")
 
-                st.divider()
-                st.markdown("### Prediction Result")
+        r1, r2 = st.columns(2)
 
-                if prediction == 1:
-                    st.markdown("""
-                    <div class="result">
-                        <div class="result-icon">🎉</div>
-                        <h2>Placement Predicted</h2>
-                        <p>
-                            The model predicts a positive placement
-                            outcome for this student.
-                        </p>
-                    </div>
-                    """, unsafe_allow_html=True)
-                else:
-                    st.markdown("""
-                    <div class="result">
-                        <div class="result-icon">📘</div>
-                        <h2>Placement Not Predicted</h2>
-                        <p>
-                            The model predicts a negative placement
-                            outcome for this student.
-                        </p>
-                    </div>
-                    """, unsafe_allow_html=True)
+        with r1:
+            st.metric("Student CGPA", st.session_state.last_cgpa)
 
-                a, b = st.columns(2)
+        with r2:
+            st.metric("Student IQ", st.session_state.last_iq)
 
-                with a:
-                    metric("🎓", "Entered CGPA", f"{cgpa:.1f}")
+        st.caption(
+            "This is an educational estimate, not a guarantee of actual placement."
+        )
 
-                with b:
-                    metric("🧠", "Entered IQ Score", str(iq))
+# ---------------- ABOUT MODEL PAGE ----------------
+elif st.session_state.page == "About Model":
 
-            except Exception as e:
-                st.error(f"Prediction error: {e}")
+    st.markdown(
+        '<div class="page-heading">About The Model</div>',
+        unsafe_allow_html=True
+    )
 
-    footer()
-
-##############ABOUT##################
-
-elif page == "About":
-
-    hero(
-        "PROJECT INFORMATION",
-        "About This Project",
-        "Discover the technology and machine learning workflow "
-        "behind the Student Placement Prediction application."
+    st.markdown(
+        '<div class="page-subtitle">Learn about the technology behind Placement AI.</div>',
+        unsafe_allow_html=True
     )
 
     st.markdown("""
-    <div class="card">
-        <h3>Project Overview</h3>
-        <p class="muted">
-            Placement AI is a machine learning project designed
-            to estimate student placement outcomes using academic
-            indicators such as CGPA and IQ score.
+    <div class="panel">
+        <div class="panel-title">🤖 Logistic Regression</div>
+        <p style="color:#94A3B8;line-height:1.8;">
+            Logistic Regression is a supervised Machine Learning
+            classification algorithm used to predict categorical
+            outcomes. In this project, it predicts whether a student
+            is likely to be placed or not placed.
         </p>
-        <p class="muted">
-            It demonstrates data preprocessing, feature scaling,
-            classification and deployment through Streamlit.
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">⚙️ StandardScaler</div>
+        <p style="color:#94A3B8;line-height:1.8;">
+            StandardScaler is used to standardize the input features
+            before passing them to the trained Machine Learning model.
+        </p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">📊 Model Information</div>
+        <p style="color:#CBD5E1;line-height:2;">
+            Algorithm: Logistic Regression<br>
+            Input Features: CGPA and IQ<br>
+            Preprocessing: StandardScaler<br>
+            Output Classes: Placed (1), Not Placed (0)<br>
+            Model File: model.pkl<br>
+            Scaler File: scaler.pkl
+        </p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">🛠️ Technology Stack</div>
+        <p style="color:#CBD5E1;line-height:2;">
+            Python · NumPy · Pandas · Scikit-learn · Streamlit
         </p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("### Technology Stack")
-
-    a, b, c = st.columns(3)
-
-    with a:
-        metric("🐍", "Language", "Python")
-
-    with b:
-        metric("🧠", "Algorithm", "Logistic Regression")
-
-    with c:
-        metric("🌐", "Framework", "Streamlit")
-
-    st.markdown("### Project Workflow")
-
-    workflow = [
-        ("01", "Data Input", "Collect CGPA and IQ score."),
-        ("02", "Feature Scaling", "Transform inputs with StandardScaler."),
-        ("03", "Model Prediction", "Use the trained classification model."),
-        ("04", "Result", "Display the predicted placement status.")
-    ]
-
-    for number, title, description in workflow:
-        st.markdown(f"""
-        <div class="card">
-            <h4>{number} · {title}</h4>
-            <p class="muted">{description}</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.info(
-        "This project is for educational purposes. "
-        "Predictions are estimates and are not guaranteed outcomes."
-    )
-
-    footer()
+# ---------------- FOOTER ----------------
+st.markdown("""
+<div class="footer">
+    <b style="color:#94A3B8;">PLACEMENT AI</b>
+    <br>
+    Built with Python, Scikit-learn and Streamlit
+    <br><br>
+    Educational use only. Actual placement outcomes depend
+    on multiple factors beyond CGPA and IQ.
+</div>
+""", unsafe_allow_html=True)
